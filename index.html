@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Mis Entrenamientos</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Entreno">
+    <meta name="theme-color" content="#1a1a2e">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        header {
+            background: #1a1a2e;
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+        }
+
+        header h1 { font-size: 1.15rem; font-weight: 600; }
+
+        .header-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+        .header-btn:hover { background: rgba(255,255,255,0.1); }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* ---- HOME ---- */
+        .welcome {
+            text-align: center;
+            padding: 1.5rem 0 1rem;
+        }
+        .welcome h2 { font-size: 1.4rem; color: #1a1a2e; margin-bottom: 0.4rem; }
+        .welcome p { color: #777; font-size: 0.9rem; }
+
+        .type-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .type-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .type-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .type-card.fuerza { border-color: #f97316; }
+        .type-card.carrera { border-color: #3b82f6; }
+        .type-card .icon { font-size: 2.4rem; margin-bottom: 0.6rem; }
+        .type-card h3 { font-size: 1rem; font-weight: 700; color: #1a1a2e; }
+        .type-card p { font-size: 0.78rem; color: #888; margin-top: 0.25rem; }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+        .stat-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .stat-number { font-size: 1.7rem; font-weight: 700; }
+        .stat-label { font-size: 0.72rem; color: #999; margin-top: 0.2rem; }
+
+        /* ---- FORMS ---- */
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            padding-top: 0.5rem;
+        }
+        .back-btn {
+            background: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            transition: transform 0.15s;
+        }
+        .back-btn:hover { transform: scale(1.08); }
+        .form-title { font-size: 1.2rem; font-weight: 700; color: #1a1a2e; }
+
+        .form-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .field-group { margin-bottom: 1.1rem; }
+        .field-group label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #666;
+            margin-bottom: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .field-group input,
+        .field-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+            color: #333;
+            background: #fafafa;
+            transition: border-color 0.2s, background 0.2s;
+            -webkit-appearance: none;
+        }
+        .field-group input:focus,
+        .field-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: white;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .date-section {
+            padding-bottom: 1.25rem;
+            margin-bottom: 0.25rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            margin-top: 0.75rem;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .submit-btn.fuerza-btn { background: linear-gradient(135deg, #f97316, #ea580c); }
+        .submit-btn.carrera-btn { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.18); }
+        .submit-btn:active { transform: translateY(0); }
+
+        /* ---- EJERCICIOS DINÁMICOS ---- */
+        .ejercicios-section { margin-bottom: 1rem; }
+        .ejercicios-section > .ej-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #666;
+            margin-bottom: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .ejercicio-row {
+            background: #f8f8f8;
+            border: 1.5px solid #ebebeb;
+            border-radius: 12px;
+            padding: 0.85rem 0.9rem;
+            margin-bottom: 0.6rem;
+        }
+        .ejercicio-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .ejercicio-num {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #f97316;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .ejercicio-remove {
+            background: none;
+            border: none;
+            color: #ccc;
+            cursor: pointer;
+            font-size: 0.85rem;
+            line-height: 1;
+            padding: 0.1rem 0.3rem;
+            transition: color 0.2s;
+        }
+        .ejercicio-remove:hover { color: #ef4444; }
+        .ejercicio-row input {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            color: #333;
+            background: white;
+            transition: border-color 0.2s;
+            -webkit-appearance: none;
+            box-sizing: border-box;
+        }
+        .ejercicio-row input:focus { outline: none; border-color: #f97316; }
+        .ej-nombre-wrap { margin-bottom: 0.5rem; }
+        .field-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.5rem;
+        }
+        .field-row-3 .mini-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #aaa;
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .add-ejercicio-btn {
+            width: 100%;
+            padding: 0.65rem;
+            border: 2px dashed #d1d5db;
+            border-radius: 10px;
+            background: none;
+            color: #aaa;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .add-ejercicio-btn:hover { border-color: #f97316; color: #f97316; }
+        .workout-details { font-size: 0.78rem; color: #999; line-height: 1.5; }
+
+        /* ---- ESFUERZO ---- */
+        .effort-selector {
+            display: flex;
+            gap: 0.25rem;
+        }
+        .effort-btn {
+            flex: 1;
+            padding: 0.55rem 0;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: #fafafa;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #ccc;
+            transition: all 0.15s;
+            text-align: center;
+        }
+        .effort-btn:hover { border-color: #bbb; color: #888; }
+        .effort-btn.sel-low  { background: #dcfce7; border-color: #4ade80; color: #15803d; }
+        .effort-btn.sel-mid  { background: #fef9c3; border-color: #facc15; color: #a16207; }
+        .effort-btn.sel-high { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
+        .effort-label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #bbb;
+            margin-top: 0.3rem;
+            padding: 0 0.1rem;
+        }
+
+        /* ---- HISTORY ---- */
+        .history-header { padding-top: 0.5rem; margin-bottom: 1.25rem; }
+        .history-header h2 { font-size: 1.2rem; font-weight: 700; color: #1a1a2e; }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.35rem;
+            margin-top: 0.9rem;
+            background: white;
+            padding: 0.3rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .filter-tab {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            background: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            color: #777;
+            transition: all 0.2s;
+        }
+        .filter-tab.active { background: #1a1a2e; color: white; font-weight: 700; }
+
+        .workout-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+        .workout-card {
+            background: white;
+            border-radius: 14px;
+            padding: 0.9rem 1.1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            position: relative;
+        }
+        .workout-icon { font-size: 1.7rem; flex-shrink: 0; }
+        .workout-info { flex: 1; min-width: 0; }
+        .workout-name {
+            font-weight: 600;
+            font-size: 0.92rem;
+            color: #1a1a2e;
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        .workout-details { font-size: 0.78rem; color: #999; }
+        .workout-date { font-size: 0.73rem; color: #bbb; flex-shrink: 0; text-align: right; }
+
+        .badge {
+            display: inline-block;
+            padding: 0.1rem 0.45rem;
+            border-radius: 20px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .badge-fuerza { background: #fff7ed; color: #f97316; }
+        .badge-carrera { background: #eff6ff; color: #3b82f6; }
+
+        .delete-btn {
+            position: absolute;
+            top: 0.45rem;
+            right: 0.5rem;
+            background: none;
+            border: none;
+            color: #ddd;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0.2rem 0.3rem;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .delete-btn:hover { color: #ef4444; }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #ccc;
+        }
+        .empty-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+        .empty-state p { font-size: 0.9rem; }
+
+        .export-btn {
+            background: white;
+            border: 1.5px solid #d1d5db;
+            color: #555;
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .export-btn:hover { border-color: #1a1a2e; color: #1a1a2e; }
+
+        /* ---- TOAST ---- */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1a1a2e;
+            color: white;
+            padding: 0.7rem 1.4rem;
+            border-radius: 30px;
+            font-size: 0.88rem;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            white-space: nowrap;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 360px) {
+            .type-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>💪 Mis Entrenamientos</h1>
+    <button class="header-btn" onclick="showView('history')">Ver historial</button>
+</header>
+
+<div class="container">
+
+    <!-- HOME -->
+    <div id="view-home" class="view active">
+        <div class="welcome">
+            <h2>¿Qué entrenamos hoy?</h2>
+            <p>Elige el tipo de entrenamiento para registrarlo</p>
+        </div>
+        <div class="type-cards">
+            <div class="type-card fuerza" onclick="showView('form-fuerza')">
+                <div class="icon">🏋️</div>
+                <h3>Fuerza</h3>
+                <p>Ejercicio, peso, series y reps</p>
+            </div>
+            <div class="type-card carrera" onclick="showView('form-carrera')">
+                <div class="icon">🏃</div>
+                <h3>Carrera</h3>
+                <p>Distancia, velocidad y FC</p>
+            </div>
+        </div>
+        <div class="stats-bar" id="stats-bar"></div>
+    </div>
+
+    <!-- FORM FUERZA -->
+    <div id="view-form-fuerza" class="view">
+        <div class="form-header">
+            <button class="back-btn" onclick="showView('home')">←</button>
+            <span class="form-title">🏋️ Entrenamiento de Fuerza</span>
+        </div>
+        <div class="form-card">
+            <div class="date-section">
+                <div class="field-group" style="margin-bottom:0">
+                    <label>Fecha</label>
+                    <input type="date" id="fuerza-fecha">
+                </div>
+            </div>
+            <div style="height:1rem"></div>
+
+            <div class="ejercicios-section">
+                <span class="ej-label">Ejercicios</span>
+                <div id="ejercicios-lista"></div>
+                <button type="button" class="add-ejercicio-btn" onclick="añadirEjercicio()">+ Añadir ejercicio</button>
+            </div>
+
+            <div class="field-group">
+                <label>Esfuerzo global del entrenamiento (1–10)</label>
+                <input type="hidden" id="fuerza-esfuerzo" value="">
+                <div class="effort-selector" id="fuerza-effort-btns">
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',1)">1</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',2)">2</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',3)">3</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',4)">4</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',5)">5</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',6)">6</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',7)">7</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',8)">8</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',9)">9</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('fuerza',10)">10</button>
+                </div>
+                <div class="effort-label-row"><span>Mínimo</span><span>Máximo</span></div>
+            </div>
+            <button class="submit-btn fuerza-btn" onclick="guardarFuerza()">Guardar entrenamiento</button>
+        </div>
+    </div>
+
+    <!-- FORM CARRERA -->
+    <div id="view-form-carrera" class="view">
+        <div class="form-header">
+            <button class="back-btn" onclick="showView('home')">←</button>
+            <span class="form-title">🏃 Entrenamiento de Carrera</span>
+        </div>
+        <div class="form-card">
+            <div class="date-section">
+                <div class="field-group" style="margin-bottom:0">
+                    <label>Fecha</label>
+                    <input type="date" id="carrera-fecha">
+                </div>
+            </div>
+            <div style="height:1rem"></div>
+            <div class="field-row">
+                <div class="field-group">
+                    <label>Distancia (km)</label>
+                    <input type="number" id="carrera-distancia" placeholder="5.0" min="0" step="0.1">
+                </div>
+                <div class="field-group">
+                    <label>Ritmo (min/km)</label>
+                    <input type="text" id="carrera-velocidad" placeholder="5:30" maxlength="5">
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field-group">
+                    <label>FC media (ppm)</label>
+                    <input type="number" id="carrera-fc" placeholder="155" min="0">
+                </div>
+                <div class="field-group">
+                    <label>Calorías (kcal)</label>
+                    <input type="number" id="carrera-calorias" placeholder="420" min="0">
+                </div>
+            </div>
+            <div class="field-group">
+                <label>Esfuerzo percibido (1–10)</label>
+                <input type="hidden" id="carrera-esfuerzo" value="">
+                <div class="effort-selector" id="carrera-effort-btns">
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',1)">1</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',2)">2</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',3)">3</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',4)">4</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',5)">5</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',6)">6</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',7)">7</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',8)">8</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',9)">9</button>
+                    <button type="button" class="effort-btn" onclick="seleccionarEsfuerzo('carrera',10)">10</button>
+                </div>
+                <div class="effort-label-row"><span>Mínimo</span><span>Máximo</span></div>
+            </div>
+            <button class="submit-btn carrera-btn" onclick="guardarCarrera()">Guardar carrera</button>
+        </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="view-history" class="view">
+        <div class="history-header">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+                <div style="display:flex;align-items:center;gap:0.75rem">
+                    <button class="back-btn" onclick="showView('home')">←</button>
+                    <h2>Historial de entrenamientos</h2>
+                </div>
+                <button class="export-btn" onclick="exportarCSV()">Exportar CSV</button>
+            </div>
+            <div class="filter-tabs">
+                <button class="filter-tab active" onclick="filterHistory('todos', this)">Todos</button>
+                <button class="filter-tab" onclick="filterHistory('fuerza', this)">🏋️ Fuerza</button>
+                <button class="filter-tab" onclick="filterHistory('carrera', this)">🏃 Carrera</button>
+            </div>
+        </div>
+        <div class="workout-list" id="workout-list"></div>
+    </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const KEY = 'mis_entrenamientos_v1';
+    let filtroActual = 'todos';
+
+    function showView(name) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + name).classList.add('active');
+        window.scrollTo(0, 0);
+        if (name === 'home') updateStats();
+        if (name === 'history') renderHistory();
+        if (name === 'form-fuerza') inicializarFuerza();
+        if (name === 'form-carrera') ponerHoy('carrera-fecha');
+    }
+
+    function ponerHoy(id) {
+        document.getElementById(id).value = new Date().toISOString().split('T')[0];
+    }
+
+    function getData() {
+        try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+        catch { return []; }
+    }
+
+    function saveData(data) {
+        localStorage.setItem(KEY, JSON.stringify(data));
+    }
+
+    function guardarFuerza() {
+        const fecha    = document.getElementById('fuerza-fecha').value;
+        const esfuerzo = document.getElementById('fuerza-esfuerzo').value;
+        const filas    = document.querySelectorAll('#ejercicios-lista .ejercicio-row');
+
+        if (!fecha) { toast('⚠️ Selecciona la fecha'); return; }
+        if (filas.length === 0) { toast('⚠️ Añade al menos un ejercicio'); return; }
+
+        const ejercicios = [];
+        let valido = true;
+        filas.forEach(fila => {
+            const nombre = fila.querySelector('.ej-nombre').value.trim();
+            const peso   = fila.querySelector('.ej-peso').value;
+            const series = fila.querySelector('.ej-series').value;
+            const reps   = fila.querySelector('.ej-reps').value;
+            if (!nombre || !series || !reps) { valido = false; return; }
+            ejercicios.push({
+                ejercicio: nombre,
+                peso:   peso   ? parseFloat(peso)  : null,
+                series: parseInt(series),
+                reps:   parseInt(reps)
+            });
+        });
+
+        if (!valido) { toast('⚠️ Completa nombre, series y reps en cada ejercicio'); return; }
+
+        const entry = {
+            id: Date.now(),
+            tipo: 'fuerza',
+            fecha,
+            ejercicios,
+            esfuerzo: esfuerzo ? parseInt(esfuerzo) : null
+        };
+
+        const data = getData();
+        data.push(entry);
+        saveData(data);
+        inicializarFuerza();
+        toast('✅ Entrenamiento guardado');
+        showView('home');
+    }
+
+    function guardarCarrera() {
+        const distancia = document.getElementById('carrera-distancia').value;
+        const velocidad = document.getElementById('carrera-velocidad').value;
+        const fc        = document.getElementById('carrera-fc').value;
+        const calorias  = document.getElementById('carrera-calorias').value;
+        const fecha     = document.getElementById('carrera-fecha').value;
+
+        if (!distancia || !fecha) {
+            toast('⚠️ Indica al menos la distancia y la fecha');
+            return;
+        }
+
+        const esfuerzo = document.getElementById('carrera-esfuerzo').value;
+
+        const entry = {
+            id: Date.now(),
+            tipo: 'carrera',
+            fecha,
+            distancia: parseFloat(distancia),
+            velocidad: velocidad ? velocidad.trim() : null,
+            fc:        fc        ? parseInt(fc)     : null,
+            calorias:  calorias  ? parseInt(calorias) : null,
+            esfuerzo:  esfuerzo  ? parseInt(esfuerzo) : null
+        };
+
+        const data = getData();
+        data.push(entry);
+        saveData(data);
+        limpiar(['carrera-distancia','carrera-velocidad','carrera-fc','carrera-calorias']);
+        resetEsfuerzo('carrera');
+        toast('✅ Carrera guardada');
+        showView('home');
+    }
+
+    function eliminar(id) {
+        if (!confirm('¿Eliminar este registro?')) return;
+        saveData(getData().filter(e => e.id !== id));
+        renderHistory();
+        updateStats();
+    }
+
+    function limpiar(ids) {
+        ids.forEach(id => document.getElementById(id).value = '');
+    }
+
+    function inicializarFuerza() {
+        ponerHoy('fuerza-fecha');
+        document.getElementById('ejercicios-lista').innerHTML = '';
+        resetEsfuerzo('fuerza');
+        añadirEjercicio();
+    }
+
+    function añadirEjercicio() {
+        const lista  = document.getElementById('ejercicios-lista');
+        const n      = lista.children.length + 1;
+        const div    = document.createElement('div');
+        div.className = 'ejercicio-row';
+        div.innerHTML = `
+            <div class="ejercicio-header">
+                <span class="ejercicio-num">Ejercicio ${n}</span>
+                <button type="button" class="ejercicio-remove" onclick="eliminarEjercicio(this)" title="Eliminar">✕</button>
+            </div>
+            <div class="ej-nombre-wrap">
+                <input type="text" class="ej-nombre" placeholder="Ej: Sentadilla, Press banca…">
+            </div>
+            <div class="field-row-3">
+                <div>
+                    <span class="mini-label">Peso (kg)</span>
+                    <input type="number" class="ej-peso" placeholder="0" min="0" step="0.5">
+                </div>
+                <div>
+                    <span class="mini-label">Series</span>
+                    <input type="number" class="ej-series" placeholder="4" min="1">
+                </div>
+                <div>
+                    <span class="mini-label">Reps</span>
+                    <input type="number" class="ej-reps" placeholder="10" min="1">
+                </div>
+            </div>`;
+        lista.appendChild(div);
+    }
+
+    function eliminarEjercicio(btn) {
+        btn.closest('.ejercicio-row').remove();
+        renumerarEjercicios();
+    }
+
+    function renumerarEjercicios() {
+        document.querySelectorAll('#ejercicios-lista .ejercicio-row').forEach((fila, i) => {
+            fila.querySelector('.ejercicio-num').textContent = `Ejercicio ${i + 1}`;
+        });
+    }
+
+    function seleccionarEsfuerzo(tipo, valor) {
+        document.getElementById(tipo + '-esfuerzo').value = valor;
+        const btns = document.querySelectorAll('#' + tipo + '-effort-btns .effort-btn');
+        btns.forEach((btn, i) => {
+            btn.classList.remove('sel-low', 'sel-mid', 'sel-high');
+            if (i + 1 <= valor) {
+                const cls = valor <= 3 ? 'sel-low' : valor <= 7 ? 'sel-mid' : 'sel-high';
+                btn.classList.add(cls);
+            }
+        });
+    }
+
+    function resetEsfuerzo(tipo) {
+        document.getElementById(tipo + '-esfuerzo').value = '';
+        document.querySelectorAll('#' + tipo + '-effort-btns .effort-btn')
+            .forEach(btn => btn.classList.remove('sel-low', 'sel-mid', 'sel-high'));
+    }
+
+    function filterHistory(filtro, btn) {
+        filtroActual = filtro;
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        renderHistory();
+    }
+
+    function renderHistory() {
+        let data = getData().sort((a, b) =>
+            b.fecha.localeCompare(a.fecha) || b.id - a.id
+        );
+        if (filtroActual !== 'todos') data = data.filter(e => e.tipo === filtroActual);
+
+        const list = document.getElementById('workout-list');
+        if (data.length === 0) {
+            const icono = filtroActual === 'fuerza' ? '🏋️' : filtroActual === 'carrera' ? '🏃' : '📋';
+            list.innerHTML = `<div class="empty-state"><div class="empty-icon">${icono}</div><p>Aún no hay entrenamientos registrados</p></div>`;
+            return;
+        }
+
+        list.innerHTML = data.map(e => {
+            const icono = e.tipo === 'fuerza' ? '🏋️' : '🏃';
+            const badge = e.tipo === 'fuerza' ? 'badge-fuerza' : 'badge-carrera';
+            const label = e.tipo === 'fuerza' ? 'Fuerza' : 'Carrera';
+            const fecha = formatFecha(e.fecha);
+
+            let nombre = '', detalles = '';
+            if (e.tipo === 'fuerza') {
+                if (e.ejercicios && e.ejercicios.length > 0) {
+                    nombre = `${e.ejercicios.length} ejercicio${e.ejercicios.length !== 1 ? 's' : ''}`;
+                    const resumen = e.ejercicios.map(ej => {
+                        let s = ej.ejercicio;
+                        if (ej.peso != null) s += ` ${ej.peso}kg`;
+                        s += ` ${ej.series}×${ej.reps}`;
+                        return s;
+                    }).join(' · ');
+                    detalles = e.esfuerzo != null ? `${resumen} · esfuerzo ${e.esfuerzo}/10` : resumen;
+                } else {
+                    // formato antiguo
+                    nombre = e.ejercicio || 'Fuerza';
+                    detalles = [
+                        e.peso != null ? `${e.peso} kg` : '',
+                        `${e.series} series × ${e.reps} reps`,
+                        e.esfuerzo != null ? `esfuerzo ${e.esfuerzo}/10` : ''
+                    ].filter(Boolean).join(' · ');
+                }
+            } else {
+                nombre = 'Carrera';
+                detalles = [
+                    `${e.distancia} km`,
+                    e.velocidad ? `${e.velocidad} min/km` : '',
+                    e.fc        ? `FC ${e.fc} ppm`        : '',
+                    e.calorias  ? `${e.calorias} kcal`    : '',
+                    e.esfuerzo != null ? `esfuerzo ${e.esfuerzo}/10` : ''
+                ].filter(Boolean).join(' · ');
+            }
+
+            return `
+            <div class="workout-card">
+                <div class="workout-icon">${icono}</div>
+                <div class="workout-info">
+                    <div class="workout-name">${nombre} <span class="badge ${badge}">${label}</span></div>
+                    <div class="workout-details">${detalles}</div>
+                </div>
+                <div class="workout-date">${fecha}</div>
+                <button class="delete-btn" onclick="eliminar(${e.id})" title="Eliminar">✕</button>
+            </div>`;
+        }).join('');
+    }
+
+    function formatFecha(str) {
+        const [y, m, d] = str.split('-');
+        const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+        return `${parseInt(d)} ${meses[parseInt(m)-1]} ${y}`;
+    }
+
+    function updateStats() {
+        const data    = getData();
+        const fuerza  = data.filter(e => e.tipo === 'fuerza').length;
+        const carrera = data.filter(e => e.tipo === 'carrera').length;
+        document.getElementById('stats-bar').innerHTML = `
+            <div class="stat-item">
+                <div class="stat-number" style="color:#f97316">${fuerza}</div>
+                <div class="stat-label">sesiones de fuerza</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" style="color:#3b82f6">${carrera}</div>
+                <div class="stat-label">sesiones de carrera</div>
+            </div>`;
+    }
+
+    function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    function exportarCSV() {
+        const data = getData().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id - b.id);
+        if (data.length === 0) { toast('⚠️ No hay datos para exportar'); return; }
+
+        const cabecera = ['Fecha','Tipo','Ejercicio','Peso (kg)','Series','Reps por serie','Distancia (km)','Ritmo (min/km)','FC media (ppm)','Calorías (kcal)','Esfuerzo (1-10)'];
+        const filas = data.flatMap(e => {
+            if (e.tipo === 'fuerza' && e.ejercicios) {
+                return e.ejercicios.map(ej => [
+                    e.fecha, 'Fuerza',
+                    ej.ejercicio, ej.peso ?? '', ej.series, ej.reps,
+                    '', '', '', '',
+                    e.esfuerzo ?? ''
+                ].join(','));
+            } else if (e.tipo === 'fuerza') {
+                return [[e.fecha,'Fuerza', e.ejercicio ?? '', e.peso ?? '', e.series ?? '', e.reps ?? '', '','','','', e.esfuerzo ?? ''].join(',')];
+            } else {
+                return [[e.fecha,'Carrera','','','','', e.distancia, e.velocidad ?? '', e.fc ?? '', e.calorias ?? '', e.esfuerzo ?? ''].join(',')];
+            }
+        });
+
+        const csv = [cabecera.join(','), ...filas].join('\n');
+        const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'entrenamientos_' + new Date().toISOString().split('T')[0] + '.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('✅ Archivo descargado');
+    }
+
+    updateStats();
+</script>
+</body>
+</html>

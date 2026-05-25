@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <!-- Fondo con esquinas redondeadas -->
+  <rect width="180" height="180" rx="38" fill="#1a1a2e"/>
+
+  <!-- Barra central -->
+  <rect x="54" y="84" width="72" height="12" rx="6" fill="#d1d5db"/>
+
+  <!-- Placa izquierda exterior -->
+  <rect x="24" y="62" width="22" height="56" rx="7" fill="#f97316"/>
+  <!-- Placa izquierda interior -->
+  <rect x="46" y="70" width="10" height="40" rx="4" fill="#fb923c"/>
+
+  <!-- Placa derecha interior -->
+  <rect x="124" y="70" width="10" height="40" rx="4" fill="#60a5fa"/>
+  <!-- Placa derecha exterior -->
+  <rect x="134" y="62" width="22" height="56" rx="7" fill="#3b82f6"/>
+</svg>
